@@ -32,6 +32,14 @@ addEventListener('keyup',e=>{delete I.keys[e.code]});
 addEventListener('blur',()=>{I.keys={};I.hold={};Touch.move=null});
 for(const t of['touchend','pointerup','click'])addEventListener(t,()=>Snd.init(),{capture:true,passive:true});
 addEventListener('contextmenu',e=>{if(!typing())e.preventDefault()});
+/* never let the page itself zoom: no pinch, no double tap, and undo it if a browser does it anyway */
+for(const t of['gesturestart','gesturechange','gestureend','dblclick'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1||e.scale&&e.scale!==1)e.preventDefault()},{passive:false});
+{let last=0,sx=0,sy=0;document.addEventListener('touchstart',e=>{const t=e.changedTouches[0];sx=t.clientX;sy=t.clientY},{passive:true});
+document.addEventListener('touchend',e=>{const now=performance.now(),quick=now-last<380;last=now;if(!quick||e.target.closest?.('input'))return;if(!e.cancelable)return;e.preventDefault();
+  /* stopping the zoom also stops the tap, so press menu buttons ourselves */const t=e.changedTouches[0],b=e.target.closest?.('button');if(b&&!b.disabled&&!b.dataset.hit&&hyp(t.clientX-sx,t.clientY-sy)<12)b.click()},{passive:false})}
+addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+window.visualViewport?.addEventListener('resize',()=>{if(visualViewport.scale>1.02&&!typing()){const m=document.querySelector('meta[name=viewport]'),c=m.content;m.content=c+',minimum-scale=1';requestAnimationFrame(()=>m.content=c)}});
 const Touch={move:null};
 function initPointer(cv){
   cv.addEventListener('pointerdown',e=>{Snd.init();

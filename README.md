@@ -4,7 +4,7 @@ A pixel-art adventure game seen from above. Sail a flying ship between sky islan
 
 ## Play it
 
-It is a plain web page with no build step. Host the folder on any static site (Netlify works), or run it on your own computer:
+It is a plain web page with no build step. Host the folder on any static site, or run it on your own computer:
 
 ```
 python3 -m http.server 8000
