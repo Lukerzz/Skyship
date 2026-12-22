@@ -24,7 +24,7 @@ const G={on:false,area:null,zone:null,p:null,P:null,F:new Set(),C:{},foes:[],sho
   txt(s){return s.replace(/\{n\}/g,this.P.n).replace(/\{#([^}]+)\}/g,(_,k)=>this.num(k))},
   flag(f,quiet){if(!f||this.F.has(f)||!(f in FIX))return;this.F.add(f);const r=REW[f];if(r&&!quiet)for(const g of r)give(g);if(!quiet)onFlag(f)},
   snap(){const p=this.p,P={...this.P,hp:Math.max(2,p.hp),mp:p.mp};const s=this.safePos;return{v:1,t:Date.now(),P,F:[...this.F],C:this.C,pos:s,ship:{x:this.ship.x,y:this.ship.y},tod:this.tod,play:this.play|0}},
-  start(s,slot){Save.cur=slot;this.P={...newP(),...s.P};this.F=new Set((s.F||[]).filter(f=>f in FIX));this.C=s.C||{};this.tod=s.tod??.3;this.play=s.play||0;const h=AREAS.sky.zones.haven;
+  start(s,slot){Save.cur=slot;this.P={...newP(),...s.P};this.F=new Set((s.F||[]).filter(f=>f in FIX));/* anyone who opened a key chest owns its key, even if it was opened in a version that forgot to hand it over */for(const f of[...this.F])for(const c of REW[f]||[])if(/^b?k\./.test(c))this.F.add(c);this.C=s.C||{};this.tod=s.tod??.3;this.play=s.play||0;const h=AREAS.sky.zones.haven;
     this.p={x:0,y:0,f:0,a:Math.PI/2,hp:this.P.hp,mp:this.P.mp,vx:0,vy:0,inv:0,walk:0,sw:0,cmb:0,dash:0,dcd:0,cast:0,kx:0,ky:0,safe:null,hist:[]};
     this.ship={x:s.ship?.x||h.dock[0],y:s.ship?.y||h.dock[1],vx:0,vy:0,a:-Math.PI/2,hp:20,inv:0,cd:0};this.sail=false;this.on=true;this.foes=[];this.stops=[];this.dead=0;this.race=null;this.echo=null;this.trail=[];
     for(const a in AREAS)resetArea(AREAS[a],true);
@@ -113,14 +113,15 @@ function updPlayer(dt){const p=G.p,P=G.P,ar=G.area;
   if(H.tonic2&&P.tb>0&&p.mp<P.mmp){P.tb--;p.mp=P.mmp;Snd.play('heart');puff(p.x,p.y-10,'#8fd0ff',14);hudSync(true)}
   if(G.sail)return updSail(dt);
   if(p.dash>0){p.dash-=dt;const s=p.leap?226:236;const wasFly=walk(ar,p,p.dx*s*dt,p.dy*s*dt,4.5,true);if(Math.random()<.6)G.fx.push({k:'p',x:p.x,y:p.y+4,vx:0,vy:0,t:0,l:.25,c:p.leap?'#c8ffe0':'#ffffff',z:3});
-    if(p.dash<=0){p.leap=0;if(overVoid(ar,p.x,p.y))fall()}return}
+    /* remember ground reached after a gap, so a long leap catches the ledge instead of overshooting it */if(overVoid(ar,p.x,p.y))p.gap=1;else if(p.gap&&!hitBox(ar,p.x,p.y,4.5))p.ledge=[p.x,p.y];
+    if(p.dash<=0){p.leap=0;if(overVoid(ar,p.x,p.y)){if(p.ledge)[p.x,p.y]=p.ledge;else fall()}}return}
   if(p.sw>0){p.sw-=dt;const w=WEAP[P.w];if(!p.hitDone&&p.sw<p.swL*.72){p.hitDone=1;strike(w)}}
   const slow=p.sw>0?.62:p.cast>0?.5:1;let vx=I.mx*spd()*slow+p.kx,vy=I.my*spd()*slow+p.ky;p.kx*=1-Math.min(1,dt*9);p.ky*=1-Math.min(1,dt*9);
   const mv=hyp(I.mx,I.my);if(mv>.1){if(p.sw<=0){p.a=Math.atan2(I.my,I.mx);p.f=Math.abs(I.mx)>Math.abs(I.my)*.9?(I.mx<0?3:2):(I.my<0?1:0)}p.walk+=dt*mv*8;p.mov=1}else p.mov=0;
   const ox=p.x,oy=p.y;if(vx||vy){const h=walk(ar,p,vx*dt,vy*dt,4.5);if(h&&mv>.3)push(dt);else p.pt=0}
   if(!overVoid(ar,p.x,p.y)&&!(ar.tmp.has((p.y/TS|0)*ar.w+(p.x/TS|0))))p.safe=[p.x,p.y];else if(overVoid(ar,p.x,p.y))fall();
   if(G.t-(G.sfT||0)>1&&p.hp>0&&ar.free(p.x/TS|0,p.y/TS|0)){G.sfT=G.t;if(ar.sky)G.safePos=['sky',p.x,p.y]}
-  if(H.dash&&p.dcd<=0){const a=mv>.1?Math.atan2(I.my,I.mx):p.a;p.dx=Math.cos(a);p.dy=Math.sin(a);p.leap=G.pw('gale')?1:0;p.dash=p.leap?.31:.15;p.dT=G.t;p.dcd=(P.charm==='feather'?.38:.6)+p.dash;p.inv=Math.max(p.inv,p.dash+.05);p.sw=0;Snd.play('dash')}
+  if(H.dash&&p.dcd<=0){const a=mv>.1?Math.atan2(I.my,I.mx):p.a;p.dx=Math.cos(a);p.dy=Math.sin(a);p.leap=G.pw('gale')?1:0;p.gap=0;p.ledge=null;p.dash=p.leap?.31:.15;p.dT=G.t;p.dcd=(P.charm==='feather'?.38:.6)+p.dash;p.inv=Math.max(p.inv,p.dash+.05);p.sw=0;Snd.play('dash')}
   if(H.act)act();
   else if((H.atk||I.atkHeld&&p.sw<=0&&p.swT<=0)&&p.sw<=.06){const near=actTarget();if(H.atk&&I.dev==='touch'&&near&&!G.foes.some(e=>hyp(e.x-p.x,e.y-p.y)<60)){act();return}swing()}
   if(H.cast)cast();

@@ -27,7 +27,7 @@ function place(ar,z,rows,x0,y0,d,o2){const n={},nx=(k,l)=>{n[k]=(n[k]||0)+1;retu
     if(c==='<')return void O('exit');
     if('eEM*'.includes(c)){const k=c==='*'?o2.boss:nx('en',d.en)||(c==='e'?o2.e:c==='E'?o2.E:o2.M||'golem');z.sp.push({i:z.sp.length,k,x:tx*TS+8,y:ty*TS+8,camp:d.camp,boss:c==='*'});return}
     if(c==='Z'&&d.Z)return void(()=>{const o=O('dun',{to:d.Z});for(const a of[-2,-1,1,2])ar.blk[ty*ar.w+tx+a]=1;for(const a of[-2,-1,0,1,2])ar.blk[(ty-1)*ar.w+tx+a]=1})();
-    if(c==='C'){const o=O('chest');REW[o.f]=[content(nx('C',d.C)||'c10')];return}
+    if(c==='C'){const o=O('chest');let h=nx('C',d.C)||'c10';if(h==='k')h=reg('k.'+z.dun+'.'+z.r);else if(h==='bk')h=reg('bk.'+z.dun);REW[o.f]=[content(h)];return}
     if(c==='H'){const o=O('hchest',{sol:false,camp:d.camp});let h=d.H||'c30';if(h==='k'){h=reg('k.'+z.dun+'.'+z.r)}else if(h==='bk')h=reg('bk.'+z.dun);REW[o.f]=[content(h)];return}
     if(c==='A')return void O('altar',{pow:d.A});
     if(c==='V'){const o=O('orb');REW[o.f]=[reg('orb.'+(++nOrb))];return}
