@@ -39,6 +39,7 @@ Then open http://localhost:8000
 | `js/world.js` | Builds the islands and paints the ground |
 | `js/game.js` | The player, magic, puzzles, ship and saving |
 | `js/foes.js` | How foes and guardians behave |
+| `js/cut.js` | Cutscenes: the words and the pictures |
 | `js/net.js` | Online co-op |
 | `js/render.js` | Draws everything on screen |
 | `js/ui.js` | Menus, talking and the start-up |

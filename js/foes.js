@@ -46,7 +46,7 @@ function updFoes(dt0){const p=G.p,own=isAuth();for(const e of G.foes){if(e.gone)
     const st=stopped(e.x,e.y),froz=e.fz>G.t||st&&!e.boss;e.frz=froz||st;const dt=st&&e.boss?dt0*.35:dt0;
     if(own){if(e.bn>0){e.bn-=dt;e.bt=(e.bt||0)-dt;if(e.bt<=0){e.bt=.5;if(!e.boss||Math.random()<.5)hitFoe(e,.7,0,'tick',0,1);if(e.gone)continue}}
       if(Math.abs(e.kx)+Math.abs(e.ky)>4){walk(G.area,e,e.kx*dt,e.ky*dt,Math.min(7,f[4]),sky||undefined);e.kx*=1-Math.min(1,dt*8);e.ky*=1-Math.min(1,dt*8)}
-      if(froz)continue;const[t,d]=target(e);e.fr+=dt*(e.st===1?6:3);BR[f[5]](e,dt,t,d,f);if(sky&&d>620&&!e.boss)e.gone=true}
+      if(froz)continue;const[t,d]=target(e);e.fr+=dt*(e.st===1?6:3);BR[f[5]](e,dt,t,d,f);const out=keepIn(e);if(out&&e.k==='stag'&&e.st===3){e.st=4;e.tm=3;G.shake=9;Snd.play('boom')}if(sky&&d>620&&!e.boss)e.gone=true}
     else{if(e.nx!==undefined){e.x+=(e.nx-e.x)*Math.min(1,dt*12);e.y+=(e.ny-e.y)*Math.min(1,dt*12)}if(froz)continue;e.fr+=dt*4;if(beams(e)&&e.st===3)e.a+=dt*.9*(e.sg||1)}
     if(froz||st)continue;const D=hyp(e.x-p.x,e.y-(p.y-2));if(D<f[4]+5&&!(e.st===4&&e.k!=='slime')&&!(e.k==='moth'&&e.st===1)&&G.t-e.born>.6){if(G.P.charm==='thorn'&&own&&p.inv<=0)hitFoe(e,3,Math.atan2(e.y-p.y,e.x-p.x),'hit',120);hurt(e.boss&&e.st!==3?1:f[2],e.x,e.y)}
     if(beams(e)&&e.st===3)for(let i=0;i<2;i++){const a=e.a+i*Math.PI,dx=p.x-e.x,dy=p.y-3-e.y,al=dx*Math.cos(a)+dy*Math.sin(a),pe=Math.abs(-dx*Math.sin(a)+dy*Math.cos(a));if(al>8&&pe<7)hurt(2,e.x,e.y)}}
