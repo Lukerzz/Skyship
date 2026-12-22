@@ -16,12 +16,14 @@ Then open http://localhost:8000
 
 | | Keyboard | Switch controller | Touch |
 |---|---|---|---|
-| Move or steer | WASD or arrows | Left stick | Drag on the left |
-| Attack | J or click | Y | Sword button |
-| Talk, open, board, land | E | A | Tap the prompt |
-| Cast magic | K or right-click | X or ZR | Magic button |
-| Change power | Q and R | L and R | Swap |
-| Dash | Space | B | Dash |
+| Move or steer | WASD | Left stick | Drag on the left side |
+| Attack, fire cannons | Arrow keys, or click to aim | Right stick, or Y | Drag on the right side |
+| Talk, open, board, land | E | A | Tap the message |
+| Cast magic | K or right-click | ZR or X | Magic button |
+| Swap power | Q and R, or 1 to 6 | L and R | Swap button with a power on it |
+| Swap weapon | T | D-pad right | Swap button with a weapon on it |
+| Dash, boost the ship | Space | B or ZL | Dash |
+| Drink a tonic | F red, G blue | D-pad left red, up blue | Tap the bottle |
 | Call your ship | H | D-pad down | Ship |
 | Map, menu | M, Esc | −, + | Map, Menu |
 

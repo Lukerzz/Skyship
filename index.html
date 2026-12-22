@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-dev="key">
+<div id="sky"><canvas id="sky0"></canvas><canvas id="sky1"></canvas></div>
 <canvas id="cv"></canvas>
 <canvas id="cv2"></canvas>
 <div id="hurt"></div>
@@ -37,12 +38,14 @@
   </div>
   <div id="tip" hidden></div>
   <button id="use" data-hit="act" hidden></button>
-  <button id="ba" class="tb" data-hit="atk" aria-label="Attack or use"></button>
+  <div id="ba"></div>
   <button id="bc" class="tb" data-hit="cast" aria-label="Cast magic"></button>
   <button id="bd" class="tb" data-hit="dash" aria-label="Dash">Dash</button>
-  <button id="bn2" class="tb sm" data-hit="next" aria-label="Next power">Swap</button>
+  <button id="bn2" class="tb sm" data-hit="next" aria-label="Swap power"></button>
+  <button id="bw" class="tb sm" data-hit="weap" aria-label="Swap weapon"></button>
   <button id="bs" class="tb sm" data-hit="ship" aria-label="Call ship">Ship</button>
-  <div id="stick" hidden><i></i></div>
+  <div id="stick" class="stick" hidden><i></i></div>
+  <div id="stick2" class="stick" hidden><i></i></div>
 </div>
 <div id="ui"></div>
 <div id="dlg" hidden><img id="dpic" alt=""><div><b id="dname"></b><p id="dtxt"></p></div><span id="dmore">▼</span></div>

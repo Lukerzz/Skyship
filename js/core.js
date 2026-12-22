@@ -21,7 +21,7 @@ const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>v/16-.47);
 
 /* ---------- input: keyboard, mouse, touch, game controllers ---------- */
 const I={mx:0,my:0,ax:0,ay:0,mouse:false,mpx:0,mpy:0,dev:matchMedia('(pointer:coarse)').matches?'touch':'key',hit:{},hold:{},keys:{},pad:null};
-const KEY={Space:'dash',ShiftLeft:'dash',ShiftRight:'dash',KeyJ:'atk',KeyK:'cast',KeyE:'act',Enter:'act',KeyQ:'prev',KeyR:'next',KeyF:'tonic',KeyG:'tonic2',KeyH:'ship',KeyM:'map',Tab:'map',KeyL:'quests',Escape:'pause',KeyP:'pause',KeyI:'pause'};
+const KEY={Space:'dash',ShiftLeft:'dash',ShiftRight:'dash',KeyJ:'atk',KeyK:'cast',KeyE:'act',Enter:'act',KeyQ:'prev',KeyR:'next',KeyT:'weap',KeyX:'weap',KeyF:'tonic',KeyG:'tonic2',KeyH:'ship',KeyM:'map',Tab:'map',KeyL:'quests',Escape:'pause',KeyP:'pause',KeyI:'pause'};
 const typing=()=>/INPUT|TEXTAREA/.test(document.activeElement?.tagName);
 addEventListener('keydown',e=>{Snd.init();if(typing()){if(e.code==='Escape')document.activeElement.blur();return}
   I.dev='key';if(/^(Arrow|Space|Tab)/.test(e.code))e.preventDefault();
@@ -29,7 +29,7 @@ addEventListener('keydown',e=>{Snd.init();if(typing()){if(e.code==='Escape')docu
   if(UI.open()){const n={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Enter:'ok',Space:'ok',KeyE:'ok',KeyJ:'ok',Escape:'back',KeyM:'back',Tab:'back'}[e.code];if(n){e.preventDefault();if(!(e.repeat&&n==='ok'))UI.nav(n)}return}
   if(KEY[e.code])I.hit[KEY[e.code]]=1;if(/^Digit[1-6]$/.test(e.code))I.hit.pow=+e.code[5]});
 addEventListener('keyup',e=>{delete I.keys[e.code]});
-addEventListener('blur',()=>{I.keys={};I.hold={};Touch.move=null});
+addEventListener('blur',()=>{I.keys={};I.hold={};Touch.move=Touch.aim=null});
 for(const t of['touchend','pointerup','click'])addEventListener(t,()=>Snd.init(),{capture:true,passive:true});
 addEventListener('contextmenu',e=>{if(!typing())e.preventDefault()});
 /* never let the page itself zoom: no pinch, no double tap, and undo it if a browser does it anyway */
@@ -40,15 +40,16 @@ document.addEventListener('touchend',e=>{const now=performance.now(),quick=now-l
   /* stopping the zoom also stops the tap, so press menu buttons ourselves */const t=e.changedTouches[0],b=e.target.closest?.('button');if(b&&!b.disabled&&!b.dataset.hit&&hyp(t.clientX-sx,t.clientY-sy)<12)b.click()},{passive:false})}
 addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
 window.visualViewport?.addEventListener('resize',()=>{if(visualViewport.scale>1.02&&!typing()){const m=document.querySelector('meta[name=viewport]'),c=m.content;m.content=c+',minimum-scale=1';requestAnimationFrame(()=>m.content=c)}});
-const Touch={move:null};
+const Touch={move:null,aim:null};
 function initPointer(cv){
   cv.addEventListener('pointerdown',e=>{Snd.init();
     if(e.pointerType==='mouse'){I.dev='key';I.mpx=e.clientX;I.mpy=e.clientY;I.mouse=true;I.hit[e.button===2?'cast':'atk']=1;if(e.button===0)I.hold.matk=1;return}
     I.dev='touch';e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch{}
-    if(!Touch.move)Touch.move={id:e.pointerId,x:e.clientX,y:e.clientY,cx:e.clientX,cy:e.clientY}});
+    /* left half walks, right half attacks */const o={id:e.pointerId,x:e.clientX,y:e.clientY,cx:e.clientX,cy:e.clientY,t:performance.now(),far:0};
+    if(e.clientX<innerWidth*.5){if(!Touch.move)Touch.move=o}else if(!Touch.aim)Touch.aim=o});
   cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){if(hyp(e.clientX-I.mpx,e.clientY-I.mpy)>1){I.mouse=true;if(I.dev!=='key')I.dev='key'}I.mpx=e.clientX;I.mpy=e.clientY;return}
-    const o=Touch.move;if(o&&o.id===e.pointerId){o.cx=e.clientX;o.cy=e.clientY;const d=hyp(o.cx-o.x,o.cy-o.y);if(d>56){o.x+=(o.cx-o.x)*(1-56/d);o.y+=(o.cy-o.y)*(1-56/d)}}});
-  const up=e=>{if(e.pointerType==='mouse')I.hold.matk=0;if(Touch.move?.id===e.pointerId)Touch.move=null};
+    for(const k of['move','aim']){const o=Touch[k];if(o&&o.id===e.pointerId){o.cx=e.clientX;o.cy=e.clientY;const d=hyp(o.cx-o.x,o.cy-o.y);if(d>14)o.far=1;if(d>56){o.x+=(o.cx-o.x)*(1-56/d);o.y+=(o.cy-o.y)*(1-56/d)}}}});
+  const up=e=>{if(e.pointerType==='mouse')I.hold.matk=0;if(Touch.move?.id===e.pointerId)Touch.move=null;const a=Touch.aim;if(a?.id===e.pointerId){/* a quick tap is one swing, or the Use button */if(!a.far&&e.type==='pointerup'&&performance.now()-a.t<350)I.hit.atk=1;Touch.aim=null}};
   addEventListener('pointerup',up);addEventListener('pointercancel',up);
   cv.addEventListener('wheel',e=>{I.hit[e.deltaY>0?'next':'prev']=1},{passive:true});
   for(const b of document.querySelectorAll('[data-hit]')){const k=b.dataset.hit;b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();Snd.init();if(e.pointerType!=='mouse')I.dev='touch';I.hit[k]=1;I.hold[k]=1;b.classList.add('dn')});
@@ -66,17 +67,19 @@ const Pad={prev:[],rep:0,last:null,nin:true,
     const edge=i=>b[i]&&!this.prev[i];if(b.some(x=>x)||L[0]||L[1]||R[0]||R[1]){I.dev='pad';I.mouse=false}
     if(b.some((x,i)=>x&&!this.prev[i])){Snd.init();if(!Snd.ok())Snd.padHint()}
     if(UI.open()){const ok=this.nin?1:0,bk=this.nin?0:1;if(edge(ok))UI.nav('ok');else if(edge(bk))UI.nav('back');else if(edge(9)||edge(8))UI.nav('back');else if(edge(4))UI.nav('tabl');else if(edge(5))UI.nav('tabr');
-      let d=null;if(b[12]||L[1]<-.5)d='up';else if(b[13]||L[1]>.5)d='down';else if(b[14]||L[0]<-.5)d='left';else if(b[15]||L[0]>.5)d='right';
+      const el=$('ui');if(Math.abs(R[1])>.25)el.scrollTop+=R[1]*dt*700;let d=null;if(b[12]||L[1]<-.5)d='up';else if(b[13]||L[1]>.5)d='down';else if(b[14]||L[0]<-.5)d='left';else if(b[15]||L[0]>.5)d='right';
       if(!d)this.last=null,this.rep=0;else{this.rep-=dt;if(d!==this.last||this.rep<=0){UI.nav(d);this.rep=d!==this.last?.35:.13;this.last=d}}
       this.prev=b;return null}
-    const m={0:'dash',1:'act',2:'atk',3:'cast',4:'prev',5:'next',6:'tonic',7:'cast',8:'map',9:'pause',12:'quests',13:'ship',14:'tonic2',15:'next'};
+    const m={0:'dash',1:'act',2:'atk',3:'cast',4:'prev',5:'next',6:'dash',7:'cast',8:'map',9:'pause',12:'tonic2',13:'ship',14:'tonic',15:'weap'};
     for(const k in m)if(edge(+k))I.hit[m[k]]=1;I.hold.patk=b[2];
     this.prev=b;return{L,R}}};
-function pollInput(dt){const k=I.keys;I.mx=(k.KeyD||k.ArrowRight?1:0)-(k.KeyA||k.ArrowLeft?1:0);I.my=(k.KeyS||k.ArrowDown?1:0)-(k.KeyW||k.ArrowUp?1:0);I.ax=I.ay=0;
+function pollInput(dt){const k=I.keys;I.mx=(k.KeyD?1:0)-(k.KeyA?1:0);I.my=(k.KeyS?1:0)-(k.KeyW?1:0);
+  /* the second direction attacks: arrow keys, right half of a touch screen, or right stick */I.ax=(k.ArrowRight?1:0)-(k.ArrowLeft?1:0);I.ay=(k.ArrowDown?1:0)-(k.ArrowUp?1:0);if(I.ax||I.ay)I.mouse=false;
   if(k.KeyJ)I.mouse=false;
   const o=Touch.move;if(o){const dx=(o.cx-o.x)/42,dy=(o.cy-o.y)/42,m=hyp(dx,dy);if(m>.18){I.mx=dx/Math.max(1,m);I.my=dy/Math.max(1,m)}I.mouse=false}
+  const q=Touch.aim;if(q&&q.far){const dx=q.cx-q.x,dy=q.cy-q.y,m=hyp(dx,dy);if(m>12){I.ax=dx/m;I.ay=dy/m}}
   const p=Pad.poll(dt);if(p){if(p.L[0]||p.L[1]){I.mx=p.L[0];I.my=p.L[1]}if(hyp(p.R[0],p.R[1])>.3){I.ax=p.R[0];I.ay=p.R[1]}}
-  if(I.dev==='touch')I.mouse=false;I.atkHeld=!!(k.KeyJ||I.hold.matk||I.hold.patk||I.hold.atk);
+  if(I.dev==='touch')I.mouse=false;I.atkHeld=!!(I.ax||I.ay||k.KeyJ||I.hold.matk||I.hold.patk||I.hold.atk);
   const m=hyp(I.mx,I.my);if(m>1){I.mx/=m;I.my/=m}}
 function rumble(ms,s=.5){if(I.dev==='pad'&&I.pad?.vibrationActuator)try{I.pad.vibrationActuator.playEffect('dual-rumble',{duration:ms,strongMagnitude:s,weakMagnitude:s})?.catch?.(()=>{})}catch{}
   else if(I.dev==='touch')try{navigator.vibrate?.(ms/3)}catch{}}
