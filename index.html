@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Skyship: The Silent Bells</title>
+<meta name="claude:search" content="Skyship: The Silent Bells is a pixel-art adventure game seen from above. You sail a flying ship between floating sky islands, follow a main story through temples with puzzles and guardians, take on side quests, and learn fire, ice, wind, lightning and time magic. Solo or online co-op, with keyboard, touch and game controller support. An action adventure RPG in the style of classic top-down adventure games.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Skyship">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-dev="key">
+<canvas id="cv"></canvas>
+<canvas id="cv2"></canvas>
+<div id="hurt"></div>
+<div id="hud" hidden>
+  <div id="tl">
+    <div id="hearts"></div>
+    <div id="mpw"><i id="mpb"></i></div>
+    <div id="hullw" hidden><i id="hullb"></i></div>
+    <div id="pows"></div>
+    <div id="purse"><span id="cn"></span><button id="btr" data-hit="tonic" aria-label="Drink red tonic"></button><button id="btb" data-hit="tonic2" aria-label="Drink blue tonic"></button><span id="kys"></span></div>
+    <div id="allies"></div>
+  </div>
+  <div id="boss" hidden><b id="bn"></b><div><i id="bhp"></i></div></div>
+  <div id="tr">
+    <canvas id="mini" width="68" height="52"></canvas>
+    <div id="obj"></div>
+    <div id="trb"><button id="bm">Map</button><button id="bq">Menu</button></div>
+  </div>
+  <div id="tip" hidden></div>
+  <button id="use" data-hit="act" hidden></button>
+  <button id="ba" class="tb" data-hit="atk" aria-label="Attack or use"></button>
+  <button id="bc" class="tb" data-hit="cast" aria-label="Cast magic"></button>
+  <button id="bd" class="tb" data-hit="dash" aria-label="Dash">Dash</button>
+  <button id="bn2" class="tb sm" data-hit="next" aria-label="Next power">Swap</button>
+  <button id="bs" class="tb sm" data-hit="ship" aria-label="Call ship">Ship</button>
+  <div id="stick" hidden><i></i></div>
+</div>
+<div id="ui"></div>
+<div id="dlg" hidden><img id="dpic" alt=""><div><b id="dname"></b><p id="dtxt"></p></div><span id="dmore">▼</span></div>
+<div id="banner"></div>
+<div id="toasts"></div>
+<script src="js/core.js"></script>
+<script src="js/rooms.js"></script>
+<script src="js/data.js"></script>
+<script src="js/art.js"></script>
+<script src="js/story.js"></script>
+<script src="js/world.js"></script>
+<script src="js/game.js"></script>
+<script src="js/foes.js"></script>
+<script src="js/net.js"></script>
+<script src="js/render.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
