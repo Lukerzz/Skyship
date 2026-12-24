@@ -81,6 +81,7 @@ function buildWorld(){const sky=AREAS.sky=new Area('sky',WW,WH);sky.name='Sky';I
       if(rm.sol)for(const o of z.objs)if(o.k==='gate')o.need=z.f;
       for(const o of z.objs)if(o.k==='exit')ar.start=[o.x,o.y-14]}))}
   for(const f of['p.stop','p.flame','p.frost','p.gale','p.spark','p.rewind','bell.1','bell.2','bell.3','bell.4','vex.1','race.1','whale.1','i.fish','obs.on','lamp.on','m.memory','m.pre','m.rest','m.end','ship.gun','ship.hull','ship.fan','shop.bag','shop.h','shop.box'])reg(f);
+  for(let i=1;i<5;i++)REW['bell.'+i]=['heart'];
   for(const id in NPC)for(const t of NPC[id].talk){if(typeof t[2]==='string'&&t[2])reg(t[2]);const g=t[3]?.give;if(g&&t[2])REW[t[2]]=g.map(content);if(t[3]?.race){reg(t[3].race.f);REW[t[3].race.f]=t[3].race.give}}}
 const zoneAt=(ar,x,y)=>{const tx=x/TS|0,ty=y/TS|0;if(!ar.sky){for(const k in ar.zones){const z=ar.zones[k];if(tx>=z.x0&&ty>=z.y0&&tx<z.x0+17&&ty<z.y0+11)return z}return null}
   let b=null,bd=1e9;for(const s of ISL){const d=hyp(tx-s.x,ty-s.y)-s.r;if(d<bd){bd=d;b=s}}return bd<5?ar.zones[b.id]:null};

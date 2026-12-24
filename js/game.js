@@ -65,11 +65,16 @@ function onFlag(f){for(const k in AREAS){const ar=AREAS[k];if(ar!==G.area&&!ar.s
 const curStep=q=>q.st.find(s=>!G.cond(s[1]));
 const qState=q=>!q.main&&!G.cond(q.when)?0:curStep(q)?1:2;
 /* ---------- rewards ---------- */
+/* 3 to start, 7 from shards, 2 from quests, 4 from bells, 8 from trials */
+const MAXH=24;
+function addHeart(){const P=G.P;if(P.mhp<MAXH*2)P.mhp+=2;G.p.hp=P.mhp}
+/* how many hearts this world's story has really handed out */
+function heartsEarned(){let h=G.has('shop.h')?1:0,n=3+G.cnt('orb.');for(const f of G.F)for(const c of REW[f]||[]){if(c==='h')h++;if(c==='heart')n++}return Math.min(MAXH,n+(h>>2))}
 function give(c){const P=G.P,p=G.p,T=(a,b,i)=>UI.toast(a,b,i);let m;
   if(m=/^c(\d+)$/.exec(c)){P.coins+=+m[1];T('+'+m[1]+' coins','','coin');Snd.play('coin')}
-  else if(c==='h'){P.sh++;if(P.sh>=4){P.sh=0;P.mhp+=2;p.hp=P.mhp;T('A new heart!','Four shards became one','heart');Snd.play('level')}else T('Heart shard',P.sh+' of 4','shard')}
+  else if(c==='h'){P.sh++;if(P.sh>=4){P.sh=0;addHeart();T('A new heart!','Four shards became one','heart');Snd.play('level')}else T('Heart shard',P.sh+' of 4','shard')}
   else if(c==='m'){P.msh++;if(P.msh>=2){P.msh=0;P.mmp+=20;p.mp=P.mmp;T('More magic!','Your magic bar grew','mshard');Snd.play('level')}else T('Magic shard',P.msh+' of 2','mshard')}
-  else if(c==='heart'){P.mhp+=2;p.hp=P.mhp;T('A new heart!','','heart');Snd.play('level')}
+  else if(c==='heart'){addHeart();T('A new heart!','','heart');Snd.play('level')}
   else if(c==='tr'||c==='tb'){const k=c;P[k]=Math.min(P.bag,P[k]+1);T(k==='tr'?'Red tonic':'Blue tonic',P[k]+' in your satchel',k==='tr'?'tonicr':'tonicb')}
   else if(m=/^w:(.+)/.exec(c)){if(!P.ws.includes(m[1]))P.ws.push(m[1]);P.w=m[1];UI.got('weap',m[1],WEAP[m[1]][0],WEAP[m[1]][5])}
   else if(c==='ch:lucky2'){P.coins+=77;T('A smaller box','With 77 coins inside. Fair enough','coin')}
@@ -199,12 +204,11 @@ function act(){const o=actTarget(),p=G.p;if(!o)return;switch(o.k){
   case'exit':return leave();
   case'altar':Snd.play('lit');G.shake=5;puff(o.x,o.y-20,PINFO[o.pow][1],30,90);G.flag(o.f);{const go=()=>{G.flag('p.'+o.pow);if(!G.P.pows.includes(o.pow))G.P.pows.push(o.pow);G.P.pow=o.pow;UI.got('pow',o.pow,PINFO[o.pow][0],PINFO[o.pow][3]+' '+UI.keyFor('cast'));hudSync(true)};if(o.pow==='stop')Cut.play('tick',go);else go()}return;
   case'orb':G.flag(o.f);return;
-  case'bell':Snd.play('bell');G.shake=9;G.fx.push({k:'ring',x:o.x,y:o.y,t:0,l:1.6,c:'#ffe9a0',r:300});setTimeout(()=>{G.flag('bell.'+o.n);p.hp=G.P.mhp;P_heart();UI.banner(['','The Bell of Flame','The Bell of Frost','The Bell of Wind','The Bell of Storm'][o.n],'is awake');setTimeout(()=>{const n=o.n;scene({1:'free1',2:'free2',3:'free3',4:'free5'}[n],()=>{if(n<4)UI.dlg('Tick','tick',[null,['It rang! Did you feel that? The whole island just stood up straighter.','One bell down. Two more are in reach: Frost in the north-west, Wind in the west. Your fire will open both their doors.'],['Brrrr-ilant. Ha. Sorry. I have been saving that one.',G.has('bell.3')?'That is three! Quill wanted to talk to me about something. Let\'s go to the market.':'Galewood is next. Head west from the market.'],['The leaves are clapping. I think that\'s for you.',G.has('bell.2')?'That is three! Quill wanted to talk to me about something. Let\'s go to the market.':'Next is Frostholm. Wear socks.'],['That\'s all four. {n}... I can hear the tower now. It\'s ticking. Very, very quietly.','Quill should know.']][o.n])})},2600)},900);return;
+  case'bell':/* one ring at a time: the heart comes with the bell's flag, so everyone gets exactly one */if(o.rung>G.t-6)return;o.rung=G.t;Snd.play('bell');G.shake=9;G.fx.push({k:'ring',x:o.x,y:o.y,t:0,l:1.6,c:'#ffe9a0',r:300});setTimeout(()=>{G.flag('bell.'+o.n);p.hp=G.P.mhp;hudSync(true);UI.banner(['','The Bell of Flame','The Bell of Frost','The Bell of Wind','The Bell of Storm'][o.n],'is awake');setTimeout(()=>{const n=o.n;scene({1:'free1',2:'free2',3:'free3',4:'free5'}[n],()=>{if(n<4)UI.dlg('Tick','tick',[null,['It rang! Did you feel that? The whole island just stood up straighter.','One bell down. Two more are in reach: Frost in the north-west, Wind in the west. Your fire will open both their doors.'],['Brrrr-ilant. Ha. Sorry. I have been saving that one.',G.has('bell.3')?'That is three! Quill wanted to talk to me about something. Let\'s go to the market.':'Galewood is next. Head west from the market.'],['The leaves are clapping. I think that\'s for you.',G.has('bell.2')?'That is three! Quill wanted to talk to me about something. Let\'s go to the market.':'Next is Frostholm. Wear socks.'],['That\'s all four. {n}... I can hear the tower now. It\'s ticking. Very, very quietly.','Quill should know.']][o.n])})},2600)},900);return;
   case'rod':G.flag('q.fish');return UI.fish();
   case'story':if(o.z.dun==='d4')return Cut.play('memory',()=>{G.flag('m.memory')});return Cut.play('rest',()=>{G.flag('m.rest');UI.toast('You feel rested','If you fall, you wake up here','heart');p.hp=G.P.mhp;p.mp=G.P.mmp;hudSync(true)});
   case'fire':p.hp=G.P.mhp;Snd.play('heart');UI.toast('Warm and rested','','fire');hudSync(true);return;
   case'ship':return board()}}
-const P_heart=()=>{give('heart')};
 function leave(){const d=G.area.id,b=G.backs?.[d]||(()=>{for(const k in AREAS.sky.zones)for(const o of AREAS.sky.zones[k].objs)if(o.to===d)return['sky',o.x,o.y+20];return G.home})();Snd.play('door');G.warp(...b)}
 function talk(id){const N=NPC[id];const e=N.talk.find(t=>G.cond(t[0]));if(!e)return;const x=e[3]||{};UI.dlg(N.n,id,e[1],()=>{if(e[2])G.flag(e[2]);if(id==='gran'&&e[2]==='m.wake')UI.tut=G.t;
   if(x.shop)UI.show('shop',x.shop);if(x.race)startRace(x.race,id);if(x.ask)UI.ask(x.ask[0],x.ask[1],x.ask[2],()=>{if(x.ask[3].duel)scene('vex',startDuel)});if(x.after==='ship')Cut.play('launch',()=>UI.cutShip());if(e[2]==='m.tower')Cut.play('tower')})}
